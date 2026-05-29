@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4000 Essential English Words – Book 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f13;
+    --surface: #16181f;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #e8c56d;
+    --accent2: #7dd9c0;
+    --accent3: #f07b6b;
+    --text: #e8e9ef;
+    --muted: #7a7f96;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #12141b 0%, #1a1c26 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent); font-weight: 900; white-space: nowrap; }
+  .logo span { color: var(--accent2); }
+  .unit-tabs { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  .unit-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0; padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--muted); font-size: 0.8rem; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; transition: all .2s;
+  }
+  .tab-btn.active { background: var(--accent); color: #0e0f13; border-color: var(--accent); font-weight: 600; }
+  .tab-btn:hover:not(.active) { border-color: var(--accent); color: var(--accent); }
+  .mode-toggle {
+    display: flex; gap: 6px; flex-shrink: 0;
+    background: var(--surface); border-radius: 8px; padding: 4px;
+  }
+  .mode-btn {
+    padding: 6px 14px; border-radius: 6px; border: none;
+    background: transparent; color: var(--muted);
+    font-size: 0.8rem; cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: all .2s; font-weight: 500;
+  }
+  .mode-btn.active { background: var(--accent); color: #0e0f13; }
+
+  /* MAIN */
+  main { max-width: 1200px; margin: 0 auto; padding: 28px 20px; }
+
+  /* VOCAB VIEW */
+  #vocab-view { display: none; }
+  #vocab-view.active { display: block; }
+  .unit-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900;
+    color: var(--accent); margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  .unit-subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+
+  .words-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .word-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .word-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity .2s;
+  }
+  .word-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+  .word-card:hover::before { opacity: 1; }
+  .word-card.flipped { background: var(--surface2); }
+
+  .word-en { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--text); }
+  .word-phonetic { color: var(--muted); font-size: 0.8rem; margin: 2px 0 6px; font-style: italic; }
+  .word-pos {
+    display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 2px 8px;
+    border-radius: 20px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .pos-n { background: rgba(125,217,192,.15); color: var(--accent2); border: 1px solid rgba(125,217,192,.3); }
+  .pos-v { background: rgba(232,197,109,.15); color: var(--accent); border: 1px solid rgba(232,197,109,.3); }
+  .pos-adj { background: rgba(240,123,107,.15); color: var(--accent3); border: 1px solid rgba(240,123,107,.3); }
+  .pos-adv { background: rgba(150,100,220,.15); color: #b88eee; border: 1px solid rgba(150,100,220,.3); }
+
+  .word-vi { font-size: 1.05rem; font-weight: 600; color: var(--accent2); margin-bottom: 6px; }
+  .word-def { font-size: 0.83rem; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+  .word-def-vi { font-size: 0.82rem; color: #9eb8b0; line-height: 1.5; margin-bottom: 8px; }
+  .word-example { font-size: 0.78rem; color: var(--muted); font-style: italic; border-left: 2px solid var(--border); padding-left: 8px; }
+  .flip-hint { font-size: 0.7rem; color: var(--muted); text-align: right; margin-top: 10px; opacity: .5; }
+
+  /* QUIZ VIEW */
+  #quiz-view { display: none; }
+  #quiz-view.active { display: block; }
+
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+  .quiz-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 900; color: var(--accent); }
+  .quiz-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+  .quiz-controls select {
+    background: var(--surface); border: 1px solid var(--border); color: var(--text);
+    padding: 8px 12px; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; cursor: pointer;
+  }
+  .btn-start {
+    background: var(--accent); color: #0e0f13; border: none;
+    padding: 8px 20px; border-radius: 8px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all .2s;
+  }
+  .btn-start:hover { background: #d4a84a; }
+
+  .progress-bar-wrap { background: var(--surface); height: 6px; border-radius: 3px; margin-bottom: 28px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 3px; transition: width .4s; }
+
+  .quiz-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px; max-width: 680px; margin: 0 auto;
+  }
+  .quiz-q-meta { display: flex; justify-content: space-between; margin-bottom: 16px; color: var(--muted); font-size: 0.8rem; }
+  .quiz-word-display {
+    text-align: center; margin-bottom: 28px;
+    font-family: 'Playfair Display', serif; font-size: 2.4rem;
+    font-weight: 900; color: var(--text);
+  }
+  .quiz-word-display .q-phonetic { font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--muted); font-style: italic; display: block; margin-top: 4px; font-weight: 300; }
+  .quiz-word-display .q-pos { font-family: 'DM Sans', sans-serif; font-size: 0.75rem; }
+  .quiz-question-text {
+    text-align: center; color: var(--muted); font-size: 0.9rem;
+    margin-bottom: 24px; line-height: 1.5;
+  }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .option-btn {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    color: var(--text); padding: 14px 16px; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    cursor: pointer; transition: all .18s; text-align: left; line-height: 1.4;
+  }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(232,197,109,.08); }
+  .option-btn.correct { border-color: var(--accent2); background: rgba(125,217,192,.15); color: var(--accent2); }
+  .option-btn.wrong { border-color: var(--accent3); background: rgba(240,123,107,.12); color: var(--accent3); }
+
+  .quiz-feedback {
+    margin-top: 20px; text-align: center; font-size: 0.9rem;
+    padding: 14px; border-radius: 8px; display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct-fb { background: rgba(125,217,192,.1); color: var(--accent2); border: 1px solid rgba(125,217,192,.25); }
+  .quiz-feedback.wrong-fb { background: rgba(240,123,107,.1); color: var(--accent3); border: 1px solid rgba(240,123,107,.25); }
+
+  .btn-next {
+    display: block; margin: 20px auto 0; background: var(--accent); color: #0e0f13;
+    border: none; padding: 10px 28px; border-radius: 8px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.9rem;
+    cursor: pointer; transition: all .2s; display: none;
+  }
+  .btn-next.show { display: block; }
+  .btn-next:hover { background: #d4a84a; }
+
+  .quiz-score-panel {
+    max-width: 480px; margin: 0 auto; text-align: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px 32px; display: none;
+  }
+  .quiz-score-panel.show { display: block; }
+  .score-big { font-family: 'Playfair Display', serif; font-size: 4rem; font-weight: 900; color: var(--accent); }
+  .score-label { color: var(--muted); margin-bottom: 20px; }
+  .score-details { display: flex; justify-content: center; gap: 24px; margin: 20px 0; }
+  .score-item { text-align: center; }
+  .score-item .num { font-size: 1.5rem; font-weight: 700; }
+  .score-item .lbl { font-size: 0.75rem; color: var(--muted); }
+
+  @media (max-width: 600px) {
+    header { flex-wrap: wrap; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .quiz-word-display { font-size: 1.8rem; }
+    .words-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">4000 <span>Words</span> <small style="font-size:.7rem;font-weight:400;color:var(--muted)">Book 2</small></div>
+  <div class="unit-tabs" id="unit-tabs"></div>
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-vocab" onclick="setMode('vocab')">📚 Học</button>
+    <button class="mode-btn" id="btn-quiz" onclick="setMode('quiz')">🎯 Quiz</button>
+  </div>
+</header>
+
+<main>
+  <div id="vocab-view" class="active">
+    <div class="unit-title" id="vt-title">Unit 1</div>
+    <div class="unit-subtitle" id="vt-subtitle">20 từ vựng – nhấn vào thẻ để xem ví dụ</div>
+    <div class="words-grid" id="words-grid"></div>
+  </div>
+
+  <div id="quiz-view">
+    <div class="quiz-header">
+      <div class="quiz-title">🎯 Trắc nghiệm</div>
+      <div class="quiz-controls">
+        <select id="quiz-unit-sel">
+          <option value="current">Unit hiện tại</option>
+          <option value="all">Tất cả (30 units)</option>
+        </select>
+        <select id="quiz-type-sel">
+          <option value="vi">Tiếng Anh → Tiếng Việt</option>
+          <option value="en">Tiếng Việt → Tiếng Anh</option>
+          <option value="def">Định nghĩa → Từ</option>
+        </select>
+        <select id="quiz-count-sel">
+          <option value="10">10 câu</option>
+          <option value="20">20 câu</option>
+          <option value="40">40 câu</option>
+        </select>
+        <button class="btn-start" onclick="startQuiz()">Bắt đầu</button>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="quiz-progress" style="width:0%"></div></div>
+    <div class="quiz-card" id="quiz-card" style="display:none">
+      <div class="quiz-q-meta">
+        <span id="q-num">Câu 1/10</span>
+        <span id="q-score-live">✓ 0 / ✗ 0</span>
+      </div>
+      <div class="quiz-word-display" id="q-word"></div>
+      <div class="quiz-question-text" id="q-question"></div>
+      <div class="quiz-options" id="q-options"></div>
+      <div class="quiz-feedback" id="q-feedback"></div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Câu tiếp theo →</button>
+    </div>
+    <div class="quiz-score-panel" id="score-panel">
+      <div class="score-big" id="score-pct">0%</div>
+      <div class="score-label">Kết quả bài thi</div>
+      <div class="score-details">
+        <div class="score-item"><div class="num" id="sc-correct" style="color:var(--accent2)">0</div><div class="lbl">Đúng</div></div>
+        <div class="score-item"><div class="num" id="sc-wrong" style="color:var(--accent3)">0</div><div class="lbl">Sai</div></div>
+        <div class="score-item"><div class="num" id="sc-total">0</div><div class="lbl">Tổng</div></div>
+      </div>
+      <button class="btn-start" onclick="startQuiz()" style="margin-top:8px">Làm lại</button>
+    </div>
+  </div>
+</main>
+
+<script>
+// ===================== DATA =====================
+const UNITS = [
+  { unit: 1, words: [
+    { w: "anxious", p: "/ˈæŋkʃəs/", pos: "adj", vi: "lo lắng, hồi hộp", def: "When a person is anxious, they worry that something bad will happen.", defVi: "Khi ai đó lo lắng, họ sợ rằng điều xấu sẽ xảy ra.", ex: "She was anxious about not making her appointment on time." },
+    { w: "awful", p: "/ˈɔːfəl/", pos: "adj", vi: "kinh khủng, tệ hại", def: "When something is awful, it is very bad.", defVi: "Khi điều gì đó kinh khủng, nó rất tệ.", ex: "Her performance last night was awful." },
+    { w: "consist", p: "/kənˈsɪst/", pos: "v", vi: "bao gồm, cấu thành", def: "To consist of is to be made of parts or things.", defVi: "Cấu thành từ các thành phần hoặc sự vật.", ex: "Today's choices for lunch consisted of pizza, hamburgers, and hot dogs." },
+    { w: "desire", p: "/dɪˈzaɪər/", pos: "v", vi: "khao khát, mong muốn", def: "To desire is to want something.", defVi: "Muốn điều gì đó một cách mạnh mẽ.", ex: "My sister desires a big house and lots of money." },
+    { w: "eager", p: "/ˈiːɡər/", pos: "adj", vi: "háo hức, nhiệt tình", def: "When a person is eager about something, they are excited about it.", defVi: "Khi ai đó háo hức về điều gì, họ rất phấn khích về nó.", ex: "The man was eager to talk about the good news." },
+    { w: "household", p: "/ˈhaʊshəʊld/", pos: "n", vi: "hộ gia đình", def: "A household is all the people who live in one house.", defVi: "Tất cả mọi người sống trong một ngôi nhà.", ex: "Our household is made up of my father, my mother and me." },
+    { w: "intent", p: "/ɪnˈtent/", pos: "n", vi: "ý định, mục đích", def: "An intent is a plan to do something.", defVi: "Một kế hoạch hoặc mục đích làm gì đó.", ex: "Her intent is to visit Italy next summer." },
+    { w: "landscape", p: "/ˈlændskeɪp/", pos: "n", vi: "cảnh quan, phong cảnh", def: "A landscape is how an area of land looks.", defVi: "Hình dạng bề ngoài của một vùng đất.", ex: "The landscape of the country is very green." },
+    { w: "lift", p: "/lɪft/", pos: "v", vi: "nâng lên, nhấc lên", def: "To lift something is to move it higher.", defVi: "Dịch chuyển vật gì lên cao hơn.", ex: "The man tried to lift the box." },
+    { w: "load", p: "/ləʊd/", pos: "v", vi: "chất hàng, nạp", def: "To load is to put objects into something.", defVi: "Đặt các đồ vật vào trong gì đó.", ex: "The man loaded the boxes into a truck." },
+    { w: "lung", p: "/lʌŋ/", pos: "n", vi: "phổi", def: "A lung is the organ in the body that fills with air when breathing.", defVi: "Cơ quan trong cơ thể chứa đầy không khí khi thở.", ex: "Having strong lungs is necessary for a healthy life." },
+    { w: "motion", p: "/ˈməʊʃən/", pos: "n", vi: "chuyển động, cử chỉ", def: "A motion is a movement that someone makes.", defVi: "Một sự chuyển động mà ai đó thực hiện.", ex: "The police officer made a motion with his hand." },
+    { w: "pace", p: "/peɪs/", pos: "n", vi: "nhịp độ, tốc độ", def: "The pace of something is the speed at which it happens.", defVi: "Tốc độ xảy ra của điều gì đó.", ex: "I ran the race at a slower pace than my friend." },
+    { w: "polite", p: "/pəˈlaɪt/", pos: "adj", vi: "lịch sự, nhã nhặn", def: "When someone is polite, they are acting in a thoughtful way.", defVi: "Khi ai đó lịch sự, họ hành động một cách chu đáo.", ex: "The boy was very polite: he behaved very thoughtfully." },
+    { w: "possess", p: "/pəˈzes/", pos: "v", vi: "sở hữu, có", def: "To possess something is to have it or own it.", defVi: "Có hoặc sở hữu điều gì đó.", ex: "My uncle possesses three sheep, a chicken, a cow and a dog." },
+    { w: "rapidly", p: "/ˈræpɪdli/", pos: "adv", vi: "nhanh chóng, tốc độ cao", def: "When something happens rapidly, it happens very fast.", defVi: "Khi điều gì xảy ra nhanh chóng, nó xảy ra rất mau.", ex: "The train moved rapidly on the tracks." },
+    { w: "remark", p: "/rɪˈmɑːrk/", pos: "v", vi: "nhận xét, bình luận", def: "To remark is to say something.", defVi: "Nói điều gì đó, đưa ra nhận xét.", ex: "The teacher remarked on how quickly the students were learning." },
+    { w: "seek", p: "/siːk/", pos: "v", vi: "tìm kiếm, tìm cầu", def: "To seek is to look for something.", defVi: "Tìm kiếm điều gì đó.", ex: "If I have a problem, I seek my sister's advice." },
+    { w: "shine", p: "/ʃaɪn/", pos: "v", vi: "chiếu sáng, tỏa sáng", def: "To shine is to make a bright light.", defVi: "Tạo ra ánh sáng rực rỡ.", ex: "The candles are shining in the dark room." },
+    { w: "spill", p: "/spɪl/", pos: "v", vi: "đổ, tràn ra", def: "To spill is to have something fall out of its container.", defVi: "Làm cho vật gì rơi ra khỏi vật chứa.", ex: "I spilled the coffee on the table." }
+  ]},
+  { unit: 2, words: [
+    { w: "bring", p: "/brɪŋ/", pos: "v", vi: "mang lại, đem đến", def: "To bring is to carry something to a place.", defVi: "Mang hoặc chở thứ gì đó đến một nơi.", ex: "Please bring me a glass of water." },
+    { w: "castle", p: "/ˈkɑːsəl/", pos: "n", vi: "lâu đài, thành", def: "A castle is a large, old building with thick, high walls.", defVi: "Một tòa nhà lớn cũ kỹ với những bức tường dày và cao.", ex: "The royal family lived in a big castle." },
+    { w: "command", p: "/kəˈmɑːnd/", pos: "v", vi: "ra lệnh, chỉ huy", def: "To command is to give orders.", defVi: "Đưa ra mệnh lệnh hoặc chỉ huy ai đó.", ex: "The general commanded his soldiers to march." },
+    { w: "counsel", p: "/ˈkaʊnsəl/", pos: "v", vi: "tư vấn, khuyên bảo", def: "To counsel is to give advice.", defVi: "Đưa ra lời khuyên cho ai đó.", ex: "The doctor counseled the patient on diet." },
+    { w: "ensure", p: "/ɪnˈʃʊər/", pos: "v", vi: "đảm bảo, chắc chắn", def: "To ensure is to make sure something happens.", defVi: "Đảm bảo chắc chắn điều gì đó xảy ra.", ex: "Please ensure you lock the door." },
+    { w: "explosion", p: "/ɪkˈspləʊʒən/", pos: "n", vi: "vụ nổ, sự bùng phát", def: "An explosion is a sudden, loud burst of energy.", defVi: "Một sự bùng nổ đột ngột, mạnh mẽ.", ex: "The explosion could be heard for miles." },
+    { w: "jewelry", p: "/ˈdʒuːəlri/", pos: "n", vi: "đồ trang sức", def: "Jewelry is decorative items worn on the body.", defVi: "Đồ vật trang trí được đeo trên người.", ex: "She wore gold jewelry to the party." },
+    { w: "land", p: "/lænd/", pos: "v", vi: "hạ cánh, đổ bộ", def: "To land is to come down and settle on a surface.", defVi: "Hạ xuống và dừng lại trên một bề mặt.", ex: "The plane landed safely at the airport." },
+    { w: "meteor", p: "/ˈmiːtiər/", pos: "n", vi: "thiên thạch, sao băng", def: "A meteor is a small rock from space that enters the atmosphere.", defVi: "Đá nhỏ từ không gian đi vào khí quyển.", ex: "We saw a meteor streak across the night sky." },
+    { w: "monster", p: "/ˈmɒnstər/", pos: "n", vi: "quái vật, sinh vật khổng lồ", def: "A monster is a large, frightening creature.", defVi: "Sinh vật to lớn và đáng sợ.", ex: "The children were afraid of the monster in the story." },
+    { w: "northern", p: "/ˈnɔːðərn/", pos: "adj", vi: "phía bắc, miền bắc", def: "Northern describes something in or from the north.", defVi: "Thuộc về hoặc xuất phát từ phía bắc.", ex: "They live in a northern region of the country." },
+    { w: "remote", p: "/rɪˈməʊt/", pos: "adj", vi: "xa xôi, hẻo lánh", def: "When a place is remote, it is far away from other places.", defVi: "Khi một nơi xa xôi, nó ở rất xa các nơi khác.", ex: "They lived in a remote village with no electricity." },
+    { w: "southern", p: "/ˈsʌðərn/", pos: "adj", vi: "phía nam, miền nam", def: "Southern describes something in or from the south.", defVi: "Thuộc về hoặc xuất phát từ phía nam.", ex: "Southern Europe has a warm climate." },
+    { w: "statue", p: "/ˈstætʃuː/", pos: "n", vi: "tượng, bức tượng", def: "A statue is a figure made of stone, metal, or other material.", defVi: "Hình tượng được làm bằng đá, kim loại hoặc vật liệu khác.", ex: "There is a famous statue in the center of the city." },
+    { w: "steam", p: "/stiːm/", pos: "n", vi: "hơi nước, hơi", def: "Steam is the gas that water becomes when heated.", defVi: "Khí mà nước trở thành khi bị đun nóng.", ex: "Steam came out of the kettle." },
+    { w: "submit", p: "/səbˈmɪt/", pos: "v", vi: "nộp, trình bày", def: "To submit is to give something to someone in authority.", defVi: "Đưa điều gì đó cho người có thẩm quyền.", ex: "Please submit your homework by Friday." },
+    { w: "temple", p: "/ˈtempəl/", pos: "n", vi: "ngôi đền, chùa", def: "A temple is a building where people worship.", defVi: "Tòa nhà nơi mọi người thờ phụng.", ex: "They visited an ancient temple in the mountains." },
+    { w: "upper", p: "/ˈʌpər/", pos: "adj", vi: "phía trên, cao hơn", def: "Upper describes something in a higher position.", defVi: "Mô tả vị trí cao hơn.", ex: "She lives on the upper floor of the building." },
+    { w: "weed", p: "/wiːd/", pos: "n", vi: "cỏ dại", def: "A weed is a plant that grows where it is not wanted.", defVi: "Cây mọc ở nơi không mong muốn.", ex: "She spent the morning pulling weeds from the garden." },
+    { w: "wing", p: "/wɪŋ/", pos: "n", vi: "cánh (chim, máy bay)", def: "A wing is the part of a bird or plane that allows it to fly.", defVi: "Phần của chim hoặc máy bay giúp nó bay.", ex: "The eagle spread its wings and soared into the sky." }
+  ]},
+  { unit: 3, words: [
+    { w: "arrow", p: "/ˈærəʊ/", pos: "n", vi: "mũi tên", def: "An arrow is a thin stick with a sharp point shot from a bow.", defVi: "Que mỏng với đầu nhọn được bắn từ cung.", ex: "Robin Hood shot an arrow at the target." },
+    { w: "battle", p: "/ˈbætəl/", pos: "n", vi: "trận chiến, cuộc chiến", def: "A battle is a fight between two groups.", defVi: "Cuộc chiến giữa hai nhóm.", ex: "The soldiers fought a long battle." },
+    { w: "bow", p: "/bəʊ/", pos: "n", vi: "cây cung, cúi chào", def: "A bow is a weapon used to shoot arrows.", defVi: "Vũ khí dùng để bắn tên.", ex: "He pulled back the bow and shot the arrow." },
+    { w: "brave", p: "/breɪv/", pos: "adj", vi: "dũng cảm, can đảm", def: "When someone is brave, they are not afraid.", defVi: "Khi ai đó dũng cảm, họ không sợ hãi.", ex: "The brave firefighter ran into the burning building." },
+    { w: "chief", p: "/tʃiːf/", pos: "n", vi: "thủ lĩnh, người đứng đầu", def: "A chief is a leader of a group.", defVi: "Người lãnh đạo của một nhóm.", ex: "The chief of the tribe made an important decision." },
+    { w: "disadvantage", p: "/ˌdɪsədˈvɑːntɪdʒ/", pos: "n", vi: "bất lợi, điểm yếu", def: "A disadvantage is something that makes a situation harder.", defVi: "Điều gì đó làm cho tình huống khó khăn hơn.", ex: "Being short is a disadvantage in basketball." },
+    { w: "enemy", p: "/ˈenəmi/", pos: "n", vi: "kẻ thù, địch", def: "An enemy is someone who wants to harm you.", defVi: "Người muốn gây hại cho bạn.", ex: "The soldiers prepared to face the enemy." },
+    { w: "entrance", p: "/ˈentrəns/", pos: "n", vi: "lối vào, cổng vào", def: "An entrance is the way into a place.", defVi: "Lối đi vào một nơi.", ex: "Please wait at the entrance to the building." },
+    { w: "hardly", p: "/ˈhɑːdli/", pos: "adv", vi: "hầu như không, khó mà", def: "Hardly means almost not at all.", defVi: "Gần như không hề, rất ít.", ex: "I could hardly hear what she was saying." },
+    { w: "intend", p: "/ɪnˈtend/", pos: "v", vi: "dự định, có ý định", def: "To intend is to plan to do something.", defVi: "Lên kế hoạch làm điều gì đó.", ex: "I intend to study abroad next year." },
+    { w: "laughter", p: "/ˈlɑːftər/", pos: "n", vi: "tiếng cười", def: "Laughter is the sound of laughing.", defVi: "Âm thanh của sự cười.", ex: "The room was filled with laughter." },
+    { w: "log", p: "/lɒɡ/", pos: "n", vi: "khúc gỗ, bản ghi", def: "A log is a thick piece of a tree trunk.", defVi: "Một miếng gỗ dày từ thân cây.", ex: "They sat on a log around the campfire." },
+    { w: "military", p: "/ˈmɪlɪtri/", pos: "adj", vi: "quân sự, quân đội", def: "Military describes things relating to the army or war.", defVi: "Liên quan đến quân đội hoặc chiến tranh.", ex: "He served in the military for five years." },
+    { w: "obey", p: "/əˈbeɪ/", pos: "v", vi: "tuân theo, vâng lời", def: "To obey is to follow instructions or rules.", defVi: "Tuân theo hướng dẫn hoặc quy tắc.", ex: "Children should obey their parents." },
+    { w: "secure", p: "/sɪˈkjʊər/", pos: "adj", vi: "an toàn, vững chắc", def: "When something is secure, it is safe and well-protected.", defVi: "Khi điều gì an toàn, nó được bảo vệ tốt.", ex: "Make sure the window is secure before leaving." },
+    { w: "steady", p: "/ˈstedi/", pos: "adj", vi: "vững chắc, đều đặn", def: "When something is steady, it is stable and does not move.", defVi: "Khi điều gì ổn định, nó không chuyển động.", ex: "Hold the camera steady for the photo." },
+    { w: "trust", p: "/trʌst/", pos: "v", vi: "tin tưởng, tin cậy", def: "To trust someone is to believe they are honest.", defVi: "Tin rằng ai đó thành thật và đáng tin cậy.", ex: "I trust my best friend completely." },
+    { w: "twist", p: "/twɪst/", pos: "v", vi: "xoắn, vặn, bẻ quẹo", def: "To twist is to turn something around.", defVi: "Xoay vòng điều gì đó.", ex: "She twisted the cap off the bottle." },
+    { w: "unless", p: "/ənˈles/", pos: "conj", vi: "trừ khi, nếu không", def: "Unless means except on the condition that.", defVi: "Ngoại trừ trong trường hợp.", ex: "I won't go unless you come with me." },
+    { w: "weapon", p: "/ˈwepən/", pos: "n", vi: "vũ khí", def: "A weapon is something used to fight or harm.", defVi: "Thứ gì đó được dùng để chiến đấu hoặc gây hại.", ex: "The soldiers were given new weapons." }
+  ]},
+  { unit: 4, words: [
+    { w: "chest", p: "/tʃest/", pos: "n", vi: "ngực; rương, hòm", def: "A chest is the front part of a person's body, or a large box.", defVi: "Phần trước của thân người, hoặc hộp lớn.", ex: "He kept old photos in a wooden chest." },
+    { w: "confidence", p: "/ˈkɒnfɪdəns/", pos: "n", vi: "sự tự tin", def: "Confidence is the feeling of being sure about yourself.", defVi: "Cảm giác chắc chắn về bản thân mình.", ex: "She spoke with great confidence." },
+    { w: "consequence", p: "/ˈkɒnsɪkwəns/", pos: "n", vi: "hậu quả, kết quả", def: "A consequence is a result of an action.", defVi: "Kết quả của một hành động.", ex: "Not studying has serious consequences." },
+    { w: "disaster", p: "/dɪˈzɑːstər/", pos: "n", vi: "thảm họa, tai họa", def: "A disaster is a terrible event that causes damage.", defVi: "Sự kiện khủng khiếp gây thiệt hại.", ex: "The earthquake was a natural disaster." },
+    { w: "disturb", p: "/dɪˈstɜːb/", pos: "v", vi: "làm phiền, quấy rầy", def: "To disturb is to interrupt or upset someone.", defVi: "Làm gián đoạn hoặc gây khó chịu cho ai đó.", ex: "Please do not disturb me while I am working." },
+    { w: "estimate", p: "/ˈestɪmət/", pos: "v", vi: "ước tính, ước lượng", def: "To estimate is to make an approximate calculation.", defVi: "Tính toán gần đúng.", ex: "I estimated the cost of the trip." },
+    { w: "honor", p: "/ˈɒnər/", pos: "n", vi: "danh dự, vinh dự", def: "Honor is a great respect or privilege.", defVi: "Sự tôn trọng lớn hoặc đặc quyền.", ex: "It was an honor to meet the president." },
+    { w: "impress", p: "/ɪmˈpres/", pos: "v", vi: "gây ấn tượng", def: "To impress is to make someone admire you.", defVi: "Làm cho ai đó ngưỡng mộ bạn.", ex: "She impressed everyone with her speech." },
+    { w: "marathon", p: "/ˈmærəθən/", pos: "n", vi: "cuộc chạy marathon", def: "A marathon is a long-distance running race.", defVi: "Cuộc đua chạy bộ đường dài.", ex: "He trained for months to run the marathon." },
+    { w: "narrow", p: "/ˈnærəʊ/", pos: "adj", vi: "hẹp, chật hẹp", def: "When something is narrow, it does not have much width.", defVi: "Khi điều gì hẹp, nó không rộng.", ex: "The road through the mountains was very narrow." },
+    { w: "pale", p: "/peɪl/", pos: "adj", vi: "nhạt màu, xanh xao", def: "When a color is pale, it has little color.", defVi: "Màu sắc nhạt, ít sắc tố.", ex: "She looked pale after hearing the bad news." },
+    { w: "rough", p: "/rʌf/", pos: "adj", vi: "gồ ghề, thô nhám", def: "When something is rough, it is not smooth.", defVi: "Khi điều gì gồ ghề, nó không trơn.", ex: "The sea was rough during the storm." },
+    { w: "satisfy", p: "/ˈsætɪsfaɪ/", pos: "v", vi: "thỏa mãn, hài lòng", def: "To satisfy is to make someone pleased.", defVi: "Làm cho ai đó hài lòng.", ex: "The meal satisfied everyone at the table." },
+    { w: "scream", p: "/skriːm/", pos: "v", vi: "la hét, kêu thét", def: "To scream is to make a loud, sharp sound.", defVi: "Phát ra âm thanh lớn và sắc.", ex: "She screamed when she saw the spider." },
+    { w: "sensitive", p: "/ˈsensɪtɪv/", pos: "adj", vi: "nhạy cảm, dễ xúc động", def: "When someone is sensitive, they feel things very strongly.", defVi: "Khi ai đó nhạy cảm, họ cảm nhận mạnh mẽ.", ex: "She is very sensitive about criticism." },
+    { w: "shade", p: "/ʃeɪd/", pos: "n", vi: "bóng râm, bóng tối", def: "Shade is a place protected from the sun.", defVi: "Nơi được che chắn khỏi ánh sáng mặt trời.", ex: "We sat in the shade of a big tree." },
+    { w: "supplement", p: "/ˈsʌplɪmənt/", pos: "n", vi: "chất bổ sung, phụ thêm", def: "A supplement is something added to complete or improve.", defVi: "Thứ được thêm vào để hoàn thiện.", ex: "She takes vitamin supplements every day." },
+    { w: "terror", p: "/ˈterər/", pos: "n", vi: "nỗi kinh hoàng, khủng bố", def: "Terror is extreme fear.", defVi: "Nỗi sợ cực độ.", ex: "The people ran away in terror." },
+    { w: "threat", p: "/θret/", pos: "n", vi: "mối đe dọa, lời đe dọa", def: "A threat is a warning that something bad will happen.", defVi: "Cảnh báo rằng điều xấu sẽ xảy ra.", ex: "The storm posed a threat to the village." },
+    { w: "victim", p: "/ˈvɪktɪm/", pos: "n", vi: "nạn nhân", def: "A victim is someone who is hurt by another person or event.", defVi: "Người bị tổn thương bởi người khác hoặc sự kiện.", ex: "The victims of the flood needed help." }
+  ]},
+  { unit: 5, words: [
+    { w: "ancestor", p: "/ˈænsestər/", pos: "n", vi: "tổ tiên, ông bà", def: "An ancestor is a person in your family who lived long ago.", defVi: "Người trong gia đình bạn sống từ lâu trước.", ex: "Her ancestors came from China." },
+    { w: "angle", p: "/ˈæŋɡəl/", pos: "n", vi: "góc độ, góc", def: "An angle is the space between two lines that meet.", defVi: "Khoảng cách giữa hai đường gặp nhau.", ex: "The roads meet at a sharp angle." },
+    { w: "boot", p: "/buːt/", pos: "n", vi: "ủng, giày bốt", def: "A boot is a type of shoe that covers the ankle.", defVi: "Loại giày che cổ chân.", ex: "He wore boots to protect his feet in the snow." },
+    { w: "border", p: "/ˈbɔːdər/", pos: "n", vi: "biên giới, đường viền", def: "A border is the line dividing two countries or regions.", defVi: "Đường phân chia hai quốc gia hoặc vùng.", ex: "They crossed the border into the next country." },
+    { w: "congratulate", p: "/kənˈɡrætʃuleɪt/", pos: "v", vi: "chúc mừng", def: "To congratulate is to tell someone you are happy for them.", defVi: "Nói với ai đó bạn vui cho họ.", ex: "Everyone congratulated her on winning the prize." },
+    { w: "frame", p: "/freɪm/", pos: "n", vi: "khung, sườn", def: "A frame is a structure that surrounds or supports something.", defVi: "Cấu trúc bao quanh hoặc hỗ trợ thứ gì đó.", ex: "She put the photo in a wooden frame." },
+    { w: "heaven", p: "/ˈhevən/", pos: "n", vi: "thiên đường, trời", def: "Heaven is the place where good people go after death.", defVi: "Nơi những người tốt đến sau khi qua đời.", ex: "Many people believe in heaven." },
+    { w: "incredible", p: "/ɪnˈkredɪbəl/", pos: "adj", vi: "phi thường, đáng kinh ngạc", def: "When something is incredible, it is very surprising or amazing.", defVi: "Khi điều gì phi thường, nó rất ngạc nhiên.", ex: "The view from the top was incredible." },
+    { w: "legend", p: "/ˈledʒənd/", pos: "n", vi: "huyền thoại, truyền thuyết", def: "A legend is an old story about famous events.", defVi: "Câu chuyện cũ về các sự kiện nổi tiếng.", ex: "The legend of King Arthur is famous." },
+    { w: "praise", p: "/preɪz/", pos: "v", vi: "khen ngợi, ca ngợi", def: "To praise is to say good things about someone.", defVi: "Nói những điều tốt về ai đó.", ex: "The teacher praised the student's work." },
+    { w: "proceed", p: "/prəˈsiːd/", pos: "v", vi: "tiến hành, tiếp tục", def: "To proceed is to continue doing something.", defVi: "Tiếp tục làm điều gì đó.", ex: "Please proceed to the next step." },
+    { w: "pure", p: "/pjʊər/", pos: "adj", vi: "trong sạch, thuần túy", def: "When something is pure, it has no other substances mixed in.", defVi: "Khi điều gì trong sạch, không có chất khác trộn lẫn.", ex: "The mountain water was pure and clean." },
+    { w: "relative", p: "/ˈrelətɪv/", pos: "n", vi: "họ hàng, thân nhân", def: "A relative is a member of your family.", defVi: "Thành viên trong gia đình.", ex: "All my relatives came to the wedding." },
+    { w: "senior", p: "/ˈsiːniər/", pos: "adj", vi: "cao cấp, kỳ cựu; cao tuổi", def: "Senior describes someone older or more experienced.", defVi: "Mô tả người lớn tuổi hoặc có kinh nghiệm hơn.", ex: "She is a senior employee at the company." },
+    { w: "silent", p: "/ˈsaɪlənt/", pos: "adj", vi: "im lặng, yên tĩnh", def: "When something is silent, there is no sound.", defVi: "Khi điều gì im lặng, không có tiếng.", ex: "The library was completely silent." },
+    { w: "sink", p: "/sɪŋk/", pos: "v", vi: "chìm xuống, lún", def: "To sink is to go down below a surface.", defVi: "Đi xuống dưới bề mặt.", ex: "The stone sank to the bottom of the lake." },
+    { w: "superior", p: "/suːˈpɪəriər/", pos: "adj", vi: "vượt trội, ưu việt", def: "When something is superior, it is better than others.", defVi: "Khi điều gì vượt trội, nó tốt hơn những cái khác.", ex: "This product is superior in quality." },
+    { w: "surround", p: "/səˈraʊnd/", pos: "v", vi: "bao quanh, vây quanh", def: "To surround is to be all around something.", defVi: "Ở xung quanh một điều gì đó.", ex: "Mountains surround the small village." },
+    { w: "thick", p: "/θɪk/", pos: "adj", vi: "dày, đặc", def: "When something is thick, it has a large distance between surfaces.", defVi: "Khi điều gì dày, nó có khoảng cách lớn giữa các bề mặt.", ex: "The wall was very thick." },
+    { w: "wrap", p: "/ræp/", pos: "v", vi: "gói lại, bọc", def: "To wrap is to cover something with paper or cloth.", defVi: "Bọc điều gì đó bằng giấy hoặc vải.", ex: "She wrapped the gift in colorful paper." }
+  ]},
+  { unit: 6, words: [
+    { w: "abroad", p: "/əˈbrɔːd/", pos: "adv", vi: "ở nước ngoài, ra nước ngoài", def: "Abroad means in or to a foreign country.", defVi: "Ở hoặc đến một nước ngoài.", ex: "She went abroad to study." },
+    { w: "anger", p: "/ˈæŋɡər/", pos: "n", vi: "cơn giận, sự tức giận", def: "Anger is the strong feeling of being very upset.", defVi: "Cảm giác mạnh mẽ khi rất bực bội.", ex: "He could not hide his anger." },
+    { w: "bride", p: "/braɪd/", pos: "n", vi: "cô dâu", def: "A bride is a woman on her wedding day.", defVi: "Người phụ nữ vào ngày cưới.", ex: "The bride wore a beautiful white dress." },
+    { w: "brief", p: "/briːf/", pos: "adj", vi: "ngắn gọn, vắn tắt", def: "When something is brief, it lasts only a short time.", defVi: "Khi điều gì ngắn gọn, nó chỉ kéo dài trong thời gian ngắn.", ex: "She gave a brief speech." },
+    { w: "chase", p: "/tʃeɪs/", pos: "v", vi: "đuổi theo, truy đuổi", def: "To chase is to run after someone or something.", defVi: "Chạy theo ai đó hoặc điều gì đó.", ex: "The dog chased the ball across the yard." },
+    { w: "disappoint", p: "/ˌdɪsəˈpɔɪnt/", pos: "v", vi: "làm thất vọng", def: "To disappoint is to fail to meet someone's expectations.", defVi: "Không đáp ứng kỳ vọng của ai đó.", ex: "I don't want to disappoint my parents." },
+    { w: "dive", p: "/daɪv/", pos: "v", vi: "lặn xuống, nhảy đầu", def: "To dive is to jump headfirst into water.", defVi: "Nhảy đầu xuống nước.", ex: "She dove into the swimming pool." },
+    { w: "exchange", p: "/ɪksˈtʃeɪndʒ/", pos: "v", vi: "trao đổi, đổi chác", def: "To exchange is to give and receive something in return.", defVi: "Trao và nhận thứ gì đó đổi lại.", ex: "They exchanged gifts at Christmas." },
+    { w: "favor", p: "/ˈfeɪvər/", pos: "n", vi: "sự giúp đỡ, ân huệ", def: "A favor is a kind act done to help someone.", defVi: "Hành động tử tế để giúp đỡ ai đó.", ex: "Can you do me a favor?" },
+    { w: "fee", p: "/fiː/", pos: "n", vi: "phí, lệ phí", def: "A fee is an amount of money paid for a service.", defVi: "Số tiền trả cho một dịch vụ.", ex: "There is a fee to enter the museum." },
+    { w: "forever", p: "/fərˈevər/", pos: "adv", vi: "mãi mãi, vĩnh viễn", def: "Forever means for all time.", defVi: "Cho tất cả mọi thời gian.", ex: "I will love you forever." },
+    { w: "guy", p: "/ɡaɪ/", pos: "n", vi: "chàng trai, người", def: "A guy is a man or boy.", defVi: "Người đàn ông hoặc bé trai.", ex: "He is a really nice guy." },
+    { w: "lovely", p: "/ˈlʌvli/", pos: "adj", vi: "dễ thương, đáng yêu", def: "When something is lovely, it is beautiful or pleasant.", defVi: "Khi điều gì đáng yêu, nó đẹp hoặc dễ chịu.", ex: "What a lovely day it is!" },
+    { w: "mood", p: "/muːd/", pos: "n", vi: "tâm trạng, khí sắc", def: "A mood is the way someone feels at a particular time.", defVi: "Cách ai đó cảm thấy vào một thời điểm cụ thể.", ex: "She was in a good mood all day." },
+    { w: "palace", p: "/ˈpæləs/", pos: "n", vi: "cung điện", def: "A palace is a large, grand building where royalty lives.", defVi: "Tòa nhà lớn và nguy nga nơi hoàng gia sinh sống.", ex: "The king lived in a golden palace." },
+    { w: "permit", p: "/pəˈmɪt/", pos: "v", vi: "cho phép", def: "To permit is to allow something to happen.", defVi: "Cho phép điều gì đó xảy ra.", ex: "Smoking is not permitted in this area." },
+    { w: "protest", p: "/ˈprəʊtest/", pos: "v", vi: "phản đối, biểu tình", def: "To protest is to show disagreement or disapproval.", defVi: "Thể hiện sự không đồng ý hoặc phản đối.", ex: "People protested against the new law." },
+    { w: "sculpture", p: "/ˈskʌlptʃər/", pos: "n", vi: "điêu khắc, tượng điêu khắc", def: "A sculpture is a piece of art made by carving.", defVi: "Tác phẩm nghệ thuật được tạo bằng cách điêu khắc.", ex: "The museum had many beautiful sculptures." },
+    { w: "tribe", p: "/traɪb/", pos: "n", vi: "bộ lạc", def: "A tribe is a group of people who share a culture.", defVi: "Nhóm người chia sẻ cùng văn hóa.", ex: "The tribe lived in the rainforest." },
+    { w: "youth", p: "/juːθ/", pos: "n", vi: "tuổi trẻ, thanh niên", def: "Youth is the period of being young.", defVi: "Giai đoạn còn trẻ.", ex: "In his youth, he was very athletic." }
+  ]},
+  { unit: 7, words: [
+    { w: "basis", p: "/ˈbeɪsɪs/", pos: "n", vi: "cơ sở, nền tảng", def: "A basis is the most important part on which something is built.", defVi: "Phần quan trọng nhất mà điều gì đó được xây dựng trên.", ex: "Trust is the basis of any good relationship." },
+    { w: "biology", p: "/baɪˈɒlədʒi/", pos: "n", vi: "sinh học", def: "Biology is the scientific study of living things.", defVi: "Nghiên cứu khoa học về các sinh vật sống.", ex: "We studied cells in our biology class." },
+    { w: "cage", p: "/keɪdʒ/", pos: "n", vi: "lồng, chuồng", def: "A cage is a structure with bars used to keep animals.", defVi: "Cấu trúc có thanh chắn dùng để nhốt động vật.", ex: "The bird was kept in a cage." },
+    { w: "colleague", p: "/ˈkɒliːɡ/", pos: "n", vi: "đồng nghiệp", def: "A colleague is a person you work with.", defVi: "Người bạn làm việc cùng.", ex: "My colleague helped me finish the project." },
+    { w: "colony", p: "/ˈkɒləni/", pos: "n", vi: "thuộc địa, khu định cư", def: "A colony is a place ruled by a foreign country.", defVi: "Nơi được cai trị bởi nước ngoài.", ex: "India was once a British colony." },
+    { w: "debate", p: "/dɪˈbeɪt/", pos: "n", vi: "cuộc tranh luận, thảo luận", def: "A debate is a formal discussion of different opinions.", defVi: "Cuộc thảo luận chính thức về các ý kiến khác nhau.", ex: "There was a debate about the new school rules." },
+    { w: "depart", p: "/dɪˈpɑːt/", pos: "v", vi: "khởi hành, rời đi", def: "To depart is to leave a place.", defVi: "Rời khỏi một nơi.", ex: "The train departs at 9 AM." },
+    { w: "depress", p: "/dɪˈpres/", pos: "v", vi: "làm chán nản, gây trầm cảm", def: "To depress is to make someone very sad.", defVi: "Làm cho ai đó rất buồn.", ex: "The cold weather depressed her." },
+    { w: "factual", p: "/ˈfæktʃuəl/", pos: "adj", vi: "thực tế, dựa trên sự thật", def: "Factual means based on real facts.", defVi: "Dựa trên sự thật.", ex: "The report was factual and accurate." },
+    { w: "fascinate", p: "/ˈfæsɪneɪt/", pos: "v", vi: "mê hoặc, hấp dẫn", def: "To fascinate is to interest someone greatly.", defVi: "Làm ai đó rất hứng thú.", ex: "Magic tricks fascinate young children." },
+    { w: "mission", p: "/ˈmɪʃən/", pos: "n", vi: "nhiệm vụ, sứ mệnh", def: "A mission is an important task or goal.", defVi: "Một nhiệm vụ hoặc mục tiêu quan trọng.", ex: "Our mission is to help the poor." },
+    { w: "nevertheless", p: "/ˌnevəðəˈles/", pos: "adv", vi: "tuy nhiên, dù vậy", def: "Nevertheless means in spite of that.", defVi: "Dù vậy, tuy nhiên vẫn.", ex: "He was tired; nevertheless, he kept working." },
+    { w: "occupation", p: "/ˌɒkjuˈpeɪʃən/", pos: "n", vi: "nghề nghiệp, công việc", def: "An occupation is a job or profession.", defVi: "Công việc hoặc nghề nghiệp.", ex: "His occupation is doctor." },
+    { w: "overseas", p: "/ˌəʊvəˈsiːz/", pos: "adv", vi: "ở nước ngoài, hải ngoại", def: "Overseas means in a foreign country.", defVi: "Ở nước ngoài.", ex: "She worked overseas for two years." },
+    { w: "persuade", p: "/pəˈsweɪd/", pos: "v", vi: "thuyết phục", def: "To persuade is to convince someone to do something.", defVi: "Thuyết phục ai đó làm điều gì đó.", ex: "He persuaded me to try the new dish." },
+    { w: "route", p: "/ruːt/", pos: "n", vi: "lộ trình, tuyến đường", def: "A route is the path taken to get somewhere.", defVi: "Con đường được chọn để đến một nơi.", ex: "We took a scenic route through the mountains." },
+    { w: "ruins", p: "/ˈruːɪnz/", pos: "n", vi: "tàn tích, phế tích", def: "Ruins are what remains of old buildings.", defVi: "Những gì còn lại của các tòa nhà cũ.", ex: "We visited ancient ruins in Rome." },
+    { w: "scholar", p: "/ˈskɒlər/", pos: "n", vi: "học giả, nhà nghiên cứu", def: "A scholar is a person who studies and knows a lot.", defVi: "Người nghiên cứu và biết nhiều.", ex: "She is a respected scholar of history." },
+    { w: "significant", p: "/sɪɡˈnɪfɪkənt/", pos: "adj", vi: "quan trọng, đáng kể", def: "When something is significant, it is important or meaningful.", defVi: "Khi điều gì quan trọng, nó có ý nghĩa.", ex: "There was a significant improvement in his grades." },
+    { w: "volcano", p: "/vɒlˈkeɪnəʊ/", pos: "n", vi: "núi lửa", def: "A volcano is a mountain that can shoot out hot lava.", defVi: "Ngọn núi có thể phun dung nham nóng.", ex: "The volcano erupted last year." }
+  ]},
+  { unit: 8, words: [
+    { w: "broad", p: "/brɔːd/", pos: "adj", vi: "rộng, bao quát", def: "When something is broad, it is wide.", defVi: "Khi điều gì rộng, nó có chiều ngang lớn.", ex: "The river was broad and slow-moving." },
+    { w: "bush", p: "/bʊʃ/", pos: "n", vi: "bụi cây", def: "A bush is a plant with many branches.", defVi: "Cây có nhiều cành.", ex: "There were roses growing in the bush." },
+    { w: "capable", p: "/ˈkeɪpəbəl/", pos: "adj", vi: "có khả năng, có năng lực", def: "When someone is capable, they are able to do something well.", defVi: "Khi ai đó có khả năng, họ có thể làm tốt điều gì đó.", ex: "She is capable of handling the job." },
+    { w: "cheat", p: "/tʃiːt/", pos: "v", vi: "gian lận, lừa đảo", def: "To cheat is to act dishonestly to gain an advantage.", defVi: "Hành động không trung thực để đạt lợi thế.", ex: "He cheated on the test." },
+    { w: "concentrate", p: "/ˈkɒnsəntreɪt/", pos: "v", vi: "tập trung, chú tâm", def: "To concentrate is to focus all your attention on something.", defVi: "Tập trung tất cả sự chú ý vào điều gì đó.", ex: "I need to concentrate on my studies." },
+    { w: "conclude", p: "/kənˈkluːd/", pos: "v", vi: "kết luận, kết thúc", def: "To conclude is to decide or come to an end.", defVi: "Quyết định hoặc đi đến kết thúc.", ex: "The meeting concluded at 5 PM." },
+    { w: "confident", p: "/ˈkɒnfɪdənt/", pos: "adj", vi: "tự tin, chắc chắn", def: "When someone is confident, they believe in themselves.", defVi: "Khi ai đó tự tin, họ tin vào bản thân.", ex: "She was confident about winning the race." },
+    { w: "considerable", p: "/kənˈsɪdərəbəl/", pos: "adj", vi: "đáng kể, đáng chú ý", def: "Considerable means quite large or important.", defVi: "Khá lớn hoặc quan trọng.", ex: "There was considerable damage after the flood." },
+    { w: "convey", p: "/kənˈveɪ/", pos: "v", vi: "truyền đạt, chuyển tải", def: "To convey is to communicate or pass information.", defVi: "Truyền đạt hoặc chuyển thông tin.", ex: "She tried to convey her feelings through poetry." },
+    { w: "definite", p: "/ˈdefɪnɪt/", pos: "adj", vi: "rõ ràng, chắc chắn", def: "When something is definite, it is certain.", defVi: "Khi điều gì rõ ràng, nó chắc chắn.", ex: "There is no definite answer yet." },
+    { w: "delight", p: "/dɪˈlaɪt/", pos: "n", vi: "niềm vui, sự thích thú", def: "Delight is a strong feeling of happiness.", defVi: "Cảm giác mạnh mẽ của hạnh phúc.", ex: "The children squealed with delight." },
+    { w: "destination", p: "/ˌdestɪˈneɪʃən/", pos: "n", vi: "điểm đến, nơi đến", def: "A destination is the place you are going to.", defVi: "Nơi bạn đang đến.", ex: "Paris was their final destination." },
+    { w: "dictate", p: "/dɪkˈteɪt/", pos: "v", vi: "đọc chính tả; ra lệnh", def: "To dictate is to speak words for others to write.", defVi: "Đọc các từ cho người khác viết.", ex: "She dictated a letter to her assistant." },
+    { w: "edge", p: "/edʒ/", pos: "n", vi: "mép, rìa, bờ", def: "An edge is the border of something.", defVi: "Đường viền hoặc rìa của điều gì đó.", ex: "He stood at the edge of the cliff." },
+    { w: "path", p: "/pɑːθ/", pos: "n", vi: "con đường, lối đi", def: "A path is a narrow way through an area.", defVi: "Con đường hẹp đi qua một khu vực.", ex: "We followed the path through the woods." },
+    { w: "resort", p: "/rɪˈzɔːt/", pos: "n", vi: "khu nghỉ dưỡng; biện pháp cuối cùng", def: "A resort is a place where people go for a vacation.", defVi: "Nơi mọi người đến nghỉ ngơi.", ex: "They stayed at a beach resort." },
+    { w: "shadow", p: "/ˈʃædəʊ/", pos: "n", vi: "bóng tối, bóng đổ", def: "A shadow is a dark shape made when light is blocked.", defVi: "Hình tối được tạo ra khi ánh sáng bị chặn.", ex: "My shadow was long in the evening sun." },
+    { w: "succeed", p: "/səkˈsiːd/", pos: "v", vi: "thành công, thành đạt", def: "To succeed is to achieve what you wanted.", defVi: "Đạt được điều bạn muốn.", ex: "She worked hard and finally succeeded." },
+    { w: "suspect", p: "/ˈsʌspekt/", pos: "n", vi: "nghi phạm; nghi ngờ", def: "A suspect is a person thought to be guilty.", defVi: "Người bị cho là có tội.", ex: "The police questioned the main suspect." },
+    { w: "valley", p: "/ˈvæli/", pos: "n", vi: "thung lũng", def: "A valley is a low area of land between hills.", defVi: "Vùng đất thấp giữa các ngọn đồi.", ex: "The river flows through the valley." }
+  ]},
+  { unit: 9, words: [
+    { w: "admire", p: "/ədˈmaɪər/", pos: "v", vi: "ngưỡng mộ, khâm phục", def: "To admire is to have a great respect for something.", defVi: "Có sự tôn trọng lớn với điều gì đó.", ex: "I admire her courage." },
+    { w: "aid", p: "/eɪd/", pos: "n", vi: "sự giúp đỡ, viện trợ", def: "Aid is help or support.", defVi: "Sự giúp đỡ hoặc hỗ trợ.", ex: "The country received aid after the disaster." },
+    { w: "attempt", p: "/əˈtempt/", pos: "v", vi: "cố gắng, thử", def: "To attempt is to try to do something.", defVi: "Cố gắng làm điều gì đó.", ex: "She attempted to climb the mountain." },
+    { w: "authority", p: "/ɔːˈθɒrɪti/", pos: "n", vi: "thẩm quyền, cơ quan chức năng", def: "Authority is the power to control others.", defVi: "Quyền lực để kiểm soát người khác.", ex: "The police have the authority to arrest criminals." },
+    { w: "capital", p: "/ˈkæpɪtəl/", pos: "n", vi: "thủ đô; vốn, tư bản", def: "A capital is the city where a government is located.", defVi: "Thành phố nơi chính phủ đặt trụ sở.", ex: "Hanoi is the capital of Vietnam." },
+    { w: "cooperate", p: "/kəʊˈɒpəreɪt/", pos: "v", vi: "hợp tác, cộng tác", def: "To cooperate is to work together.", defVi: "Làm việc cùng nhau.", ex: "We need to cooperate to finish the project." },
+    { w: "defend", p: "/dɪˈfend/", pos: "v", vi: "bảo vệ, phòng thủ", def: "To defend is to protect from harm.", defVi: "Bảo vệ khỏi tổn hại.", ex: "The soldiers defended the city." },
+    { w: "destruction", p: "/dɪˈstrʌkʃən/", pos: "n", vi: "sự phá hủy, tàn phá", def: "Destruction is serious damage or ruin.", defVi: "Tổn hại nghiêm trọng hoặc sự phá hủy.", ex: "The storm caused widespread destruction." },
+    { w: "disorder", p: "/dɪsˈɔːdər/", pos: "n", vi: "rối loạn, hỗn loạn", def: "Disorder is a lack of order or organization.", defVi: "Thiếu trật tự hoặc tổ chức.", ex: "The room was in complete disorder." },
+    { w: "division", p: "/dɪˈvɪʒən/", pos: "n", vi: "sự chia cắt; phép chia", def: "A division is the process of separating into parts.", defVi: "Quá trình chia thành các phần.", ex: "The country faced division after the war." },
+    { w: "enable", p: "/ɪˈneɪbəl/", pos: "v", vi: "cho phép, tạo điều kiện", def: "To enable is to make it possible for something to happen.", defVi: "Làm cho điều gì có thể xảy ra.", ex: "The grant enabled her to study abroad." },
+    { w: "frustrate", p: "/frʌˈstreɪt/", pos: "v", vi: "làm nản lòng, thất vọng", def: "To frustrate is to prevent success or make someone upset.", defVi: "Ngăn chặn thành công hoặc làm ai đó bực bội.", ex: "The traffic jam frustrated the driver." },
+    { w: "govern", p: "/ˈɡʌvən/", pos: "v", vi: "cai trị, quản lý", def: "To govern is to control or rule a country.", defVi: "Kiểm soát hoặc cai trị một quốc gia.", ex: "It is hard to govern a large country." },
+    { w: "plenty", p: "/ˈplenti/", pos: "n", vi: "nhiều, dồi dào", def: "Plenty means a large amount of something.", defVi: "Một lượng lớn của điều gì đó.", ex: "We have plenty of time." },
+    { w: "relieve", p: "/rɪˈliːv/", pos: "v", vi: "giảm bớt, làm nhẹ bớt", def: "To relieve is to reduce pain or suffering.", defVi: "Giảm đau hoặc khổ đau.", ex: "The medicine relieved her headache." },
+    { w: "reputation", p: "/ˌrepjuˈteɪʃən/", pos: "n", vi: "danh tiếng, uy tín", def: "A reputation is what others think of you.", defVi: "Những gì người khác nghĩ về bạn.", ex: "She has a reputation for being honest." },
+    { w: "royal", p: "/ˈrɔɪəl/", pos: "adj", vi: "hoàng gia, vương giả", def: "Royal describes something relating to a king or queen.", defVi: "Liên quan đến vua hoặc hoàng hậu.", ex: "The royal family attended the ceremony." },
+    { w: "slave", p: "/sleɪv/", pos: "n", vi: "nô lệ", def: "A slave is someone forced to work without pay.", defVi: "Người bị buộc làm việc không công.", ex: "Slavery was abolished in the 19th century." },
+    { w: "struggle", p: "/ˈstrʌɡəl/", pos: "v", vi: "đấu tranh, vật lộn", def: "To struggle is to try hard to do something difficult.", defVi: "Cố gắng rất nhiều để làm điều khó khăn.", ex: "He struggled to understand the math problem." },
+    { w: "stupid", p: "/ˈstjuːpɪd/", pos: "adj", vi: "ngốc nghếch, ngu ngốc", def: "When someone is stupid, they lack intelligence.", defVi: "Khi ai đó ngu ngốc, họ thiếu trí thông minh.", ex: "It was a stupid mistake." }
+  ]},
+  { unit: 10, words: [
+    { w: "citizen", p: "/ˈsɪtɪzən/", pos: "n", vi: "công dân", def: "A citizen is a legal member of a country.", defVi: "Thành viên hợp pháp của một quốc gia.", ex: "She became a citizen after living there for years." },
+    { w: "council", p: "/ˈkaʊnsəl/", pos: "n", vi: "hội đồng, ban", def: "A council is a group of people who make decisions.", defVi: "Nhóm người đưa ra quyết định.", ex: "The city council voted on the new law." },
+    { w: "declare", p: "/dɪˈkleər/", pos: "v", vi: "tuyên bố, khai báo", def: "To declare is to make something known officially.", defVi: "Công bố điều gì đó chính thức.", ex: "They declared war on the enemy." },
+    { w: "enormous", p: "/ɪˈnɔːməs/", pos: "adj", vi: "khổng lồ, rất lớn", def: "When something is enormous, it is very large.", defVi: "Khi điều gì khổng lồ, nó rất lớn.", ex: "The elephant was enormous." },
+    { w: "extraordinary", p: "/ɪkˈstrɔːdənri/", pos: "adj", vi: "phi thường, xuất sắc", def: "Extraordinary means very unusual or impressive.", defVi: "Rất không thường hoặc ấn tượng.", ex: "She had an extraordinary talent for music." },
+    { w: "fog", p: "/fɒɡ/", pos: "n", vi: "sương mù", def: "Fog is thick, cloudy air that is hard to see through.", defVi: "Không khí dày đặc, mờ khó nhìn qua.", ex: "The fog made driving dangerous." },
+    { w: "funeral", p: "/ˈfjuːnərəl/", pos: "n", vi: "đám tang, lễ tang", def: "A funeral is a ceremony for a person who has died.", defVi: "Nghi lễ cho người đã qua đời.", ex: "Many people attended the funeral." },
+    { w: "giant", p: "/ˈdʒaɪənt/", pos: "adj", vi: "khổng lồ, to lớn", def: "A giant is something much larger than normal.", defVi: "Thứ gì đó lớn hơn bình thường nhiều.", ex: "They saw a giant wave in the ocean." },
+    { w: "impression", p: "/ɪmˈpreʃən/", pos: "n", vi: "ấn tượng, tác động", def: "An impression is the effect someone or something has on you.", defVi: "Tác động mà ai đó hoặc điều gì đó có lên bạn.", ex: "She made a great first impression." },
+    { w: "injure", p: "/ˈɪndʒər/", pos: "v", vi: "làm bị thương, tổn thương", def: "To injure is to hurt a person or animal.", defVi: "Làm đau người hoặc động vật.", ex: "He injured his arm playing football." },
+    { w: "intelligent", p: "/ɪnˈtelɪdʒənt/", pos: "adj", vi: "thông minh, trí tuệ", def: "An intelligent person learns and understands things easily.", defVi: "Người thông minh học và hiểu dễ dàng.", ex: "She is the most intelligent student in class." },
+    { w: "junior", p: "/ˈdʒuːniər/", pos: "adj", vi: "cấp dưới, ít kinh nghiệm hơn", def: "Junior describes someone younger or lower in rank.", defVi: "Mô tả người trẻ hơn hoặc cấp bậc thấp hơn.", ex: "He is a junior employee at the firm." },
+    { w: "labor", p: "/ˈleɪbər/", pos: "n", vi: "lao động, công sức", def: "Labor is hard work, often physical.", defVi: "Công việc khó khăn, thường là thể chất.", ex: "Building the wall required a lot of labor." },
+    { w: "loyal", p: "/ˈlɔɪəl/", pos: "adj", vi: "trung thành, trung nghĩa", def: "When someone is loyal, they stand by you.", defVi: "Khi ai đó trung thành, họ luôn ủng hộ bạn.", ex: "A dog is a loyal companion." },
+    { w: "prejudice", p: "/ˈpredʒudɪs/", pos: "n", vi: "định kiến, thành kiến", def: "Prejudice is an unfair opinion about a group.", defVi: "Ý kiến không công bằng về một nhóm.", ex: "Prejudice can lead to discrimination." },
+    { w: "previous", p: "/ˈpriːviəs/", pos: "adj", vi: "trước đây, trước đó", def: "Previous describes something that happened before.", defVi: "Mô tả điều gì đã xảy ra trước đó.", ex: "Her previous job was in a restaurant." },
+    { w: "sacrifice", p: "/ˈsækrɪfaɪs/", pos: "v", vi: "hi sinh, hy sinh", def: "To sacrifice is to give up something valuable.", defVi: "Từ bỏ điều gì đó có giá trị.", ex: "She sacrificed her time to help others." },
+    { w: "temporary", p: "/ˈtempəreri/", pos: "adj", vi: "tạm thời", def: "Temporary means lasting only a short time.", defVi: "Chỉ kéo dài trong thời gian ngắn.", ex: "He has a temporary job for the summer." },
+    { w: "wander", p: "/ˈwɒndər/", pos: "v", vi: "lang thang, đi lảng vảng", def: "To wander is to walk without a purpose.", defVi: "Đi bộ không có mục đích.", ex: "They wandered through the market." },
+    { w: "worship", p: "/ˈwɜːʃɪp/", pos: "v", vi: "thờ phụng, tôn thờ", def: "To worship is to show love or respect to a god.", defVi: "Thể hiện tình yêu hoặc tôn trọng với một thần.", ex: "People worship in churches and temples." }
+  ]}
+];
+
+// Generate units 11-30 with placeholder data based on table of contents
+const extraUnits = [
+  { unit: 11, words: [
+    { w: "absorb", p: "/əbˈzɔːb/", pos: "v", vi: "hấp thụ, tiếp thu", def: "To absorb is to take in or soak up.", defVi: "Hấp thụ hoặc thấm.", ex: "The sponge absorbed all the water." },
+    { w: "accurate", p: "/ˈækjərɪt/", pos: "adj", vi: "chính xác, đúng đắn", def: "Accurate means correct and without errors.", defVi: "Đúng và không có lỗi.", ex: "The map was accurate and helpful." },
+    { w: "complex", p: "/ˈkɒmpleks/", pos: "adj", vi: "phức tạp", def: "Complex means having many parts.", defVi: "Có nhiều phần.", ex: "The problem was complex." },
+    { w: "debate", p: "/dɪˈbeɪt/", pos: "v", vi: "tranh luận", def: "To debate is to discuss opposing ideas.", defVi: "Thảo luận về các ý kiến đối lập.", ex: "They debated the issue for hours." },
+    { w: "display", p: "/dɪˈspleɪ/", pos: "v", vi: "trình bày, hiển thị", def: "To display is to show something.", defVi: "Cho thấy điều gì.", ex: "The museum displayed ancient artifacts." },
+    { w: "expand", p: "/ɪkˈspænd/", pos: "v", vi: "mở rộng, phát triển", def: "To expand is to become larger.", defVi: "Trở nên lớn hơn.", ex: "The company expanded its business." },
+    { w: "flexible", p: "/ˈfleksɪbəl/", pos: "adj", vi: "linh hoạt, dẻo", def: "Flexible means able to change easily.", defVi: "Có thể thay đổi dễ dàng.", ex: "The schedule is flexible." },
+    { w: "generate", p: "/ˈdʒenəreɪt/", pos: "v", vi: "tạo ra, sinh ra", def: "To generate is to produce something.", defVi: "Tạo ra điều gì.", ex: "Wind turbines generate electricity." },
+    { w: "identify", p: "/aɪˈdentɪfaɪ/", pos: "v", vi: "nhận dạng, xác định", def: "To identify is to recognize or name.", defVi: "Nhận ra hoặc đặt tên.", ex: "Can you identify this bird?" },
+    { w: "imitate", p: "/ˈɪmɪteɪt/", pos: "v", vi: "bắt chước, mô phỏng", def: "To imitate is to copy what someone does.", defVi: "Sao chép những gì ai đó làm.", ex: "Children imitate their parents." },
+    { w: "indicate", p: "/ˈɪndɪkeɪt/", pos: "v", vi: "chỉ ra, cho thấy", def: "To indicate is to show or point to something.", defVi: "Chỉ ra hoặc trỏ đến điều gì.", ex: "The sign indicates the exit." },
+    { w: "individual", p: "/ˌɪndɪˈvɪdʒuəl/", pos: "n", vi: "cá nhân", def: "An individual is one person.", defVi: "Một người.", ex: "Each individual has different needs." },
+    { w: "initial", p: "/ɪˈnɪʃəl/", pos: "adj", vi: "ban đầu, khởi đầu", def: "Initial means first or beginning.", defVi: "Đầu tiên hoặc bắt đầu.", ex: "The initial plan was approved." },
+    { w: "interpret", p: "/ɪnˈtɜːprɪt/", pos: "v", vi: "giải thích, thông dịch", def: "To interpret is to explain the meaning of something.", defVi: "Giải thích ý nghĩa của điều gì.", ex: "Please interpret this sentence." },
+    { w: "involve", p: "/ɪnˈvɒlv/", pos: "v", vi: "liên quan, bao gồm", def: "To involve is to include as a part.", defVi: "Bao gồm như một phần.", ex: "The job involves a lot of travel." },
+    { w: "issue", p: "/ˈɪʃuː/", pos: "n", vi: "vấn đề, số phát hành", def: "An issue is a topic or problem to be discussed.", defVi: "Chủ đề hoặc vấn đề cần thảo luận.", ex: "We discussed the environmental issue." },
+    { w: "maintain", p: "/meɪnˈteɪn/", pos: "v", vi: "duy trì, bảo trì", def: "To maintain is to keep in good condition.", defVi: "Giữ trong tình trạng tốt.", ex: "She maintains her car regularly." },
+    { w: "obtain", p: "/əbˈteɪn/", pos: "v", vi: "đạt được, thu được", def: "To obtain is to get something.", defVi: "Lấy điều gì.", ex: "She obtained a scholarship." },
+    { w: "outcome", p: "/ˈaʊtkʌm/", pos: "n", vi: "kết quả, hậu quả", def: "An outcome is the result of an action.", defVi: "Kết quả của một hành động.", ex: "The outcome was positive." },
+    { w: "participate", p: "/pɑːˈtɪsɪpeɪt/", pos: "v", vi: "tham gia, tham dự", def: "To participate is to take part in an activity.", defVi: "Tham gia vào một hoạt động.", ex: "Everyone is encouraged to participate." }
+  ]},
+  { unit: 12, words: [
+    { w: "annual", p: "/ˈænjuəl/", pos: "adj", vi: "hàng năm, thường niên", def: "Annual means happening once every year.", defVi: "Xảy ra mỗi năm một lần.", ex: "The annual report is published in January." },
+    { w: "apparent", p: "/əˈpærənt/", pos: "adj", vi: "rõ ràng, hiển nhiên", def: "Apparent means clear or obvious.", defVi: "Rõ ràng hoặc hiển nhiên.", ex: "It was apparent she was upset." },
+    { w: "assign", p: "/əˈsaɪn/", pos: "v", vi: "phân công, giao nhiệm vụ", def: "To assign is to give someone a task.", defVi: "Giao cho ai đó một nhiệm vụ.", ex: "The teacher assigned homework." },
+    { w: "bond", p: "/bɒnd/", pos: "n", vi: "mối liên kết, trái phiếu", def: "A bond is a connection between people.", defVi: "Kết nối giữa mọi người.", ex: "The bond between mother and child is strong." },
+    { w: "category", p: "/ˈkætɪɡəri/", pos: "n", vi: "loại, phân loại, hạng", def: "A category is a group of similar things.", defVi: "Nhóm các thứ tương tự.", ex: "Books are organized into categories." },
+    { w: "challenge", p: "/ˈtʃælɪndʒ/", pos: "n", vi: "thách thức, khó khăn", def: "A challenge is something difficult.", defVi: "Điều gì đó khó khăn.", ex: "Learning a new language is a challenge." },
+    { w: "circumstance", p: "/ˈsɜːkəmstæns/", pos: "n", vi: "hoàn cảnh, tình huống", def: "A circumstance is a fact that affects a situation.", defVi: "Sự việc ảnh hưởng đến tình huống.", ex: "Under these circumstances, we must act." },
+    { w: "civil", p: "/ˈsɪvəl/", pos: "adj", vi: "dân sự, công dân", def: "Civil describes things relating to citizens.", defVi: "Liên quan đến công dân.", ex: "Civil rights are important." },
+    { w: "combine", p: "/kəmˈbaɪn/", pos: "v", vi: "kết hợp, trộn lẫn", def: "To combine is to join together.", defVi: "Gộp lại với nhau.", ex: "Combine flour and water to make dough." },
+    { w: "communicate", p: "/kəˈmjuːnɪkeɪt/", pos: "v", vi: "giao tiếp, truyền đạt", def: "To communicate is to share information.", defVi: "Chia sẻ thông tin.", ex: "They communicate by email." },
+    { w: "complex", p: "/ˈkɒmpleks/", pos: "n", vi: "tổ hợp, khu phức hợp", def: "A complex is a group of buildings.", defVi: "Nhóm các tòa nhà.", ex: "They live in a large apartment complex." },
+    { w: "contribute", p: "/kənˈtrɪbjuːt/", pos: "v", vi: "đóng góp", def: "To contribute is to give something.", defVi: "Cho điều gì đó.", ex: "Everyone contributed to the project." },
+    { w: "core", p: "/kɔːr/", pos: "n", vi: "lõi, trung tâm", def: "The core is the central or most important part.", defVi: "Phần trung tâm hoặc quan trọng nhất.", ex: "Exercise is the core of a healthy life." },
+    { w: "domestic", p: "/dəˈmestɪk/", pos: "adj", vi: "trong nước, nội địa; gia đình", def: "Domestic relates to the home or country.", defVi: "Liên quan đến nhà hoặc đất nước.", ex: "Domestic flights are cheaper." },
+    { w: "emerge", p: "/ɪˈmɜːdʒ/", pos: "v", vi: "xuất hiện, nổi lên", def: "To emerge is to come out.", defVi: "Xuất hiện.", ex: "A butterfly emerged from the cocoon." },
+    { w: "emphasize", p: "/ˈemfəsaɪz/", pos: "v", vi: "nhấn mạnh", def: "To emphasize is to stress the importance of.", defVi: "Nhấn mạnh tầm quan trọng.", ex: "She emphasized the need for safety." },
+    { w: "environment", p: "/ɪnˈvaɪrənmənt/", pos: "n", vi: "môi trường", def: "The environment is the natural world.", defVi: "Thế giới tự nhiên.", ex: "We must protect the environment." },
+    { w: "establish", p: "/ɪˈstæblɪʃ/", pos: "v", vi: "thành lập, xác lập", def: "To establish is to set up.", defVi: "Thiết lập điều gì.", ex: "They established a new school." },
+    { w: "evaluate", p: "/ɪˈvæljueɪt/", pos: "v", vi: "đánh giá, thẩm định", def: "To evaluate is to judge the quality of.", defVi: "Đánh giá chất lượng.", ex: "The teacher evaluated each student's work." },
+    { w: "evidence", p: "/ˈevɪdəns/", pos: "n", vi: "bằng chứng, chứng cứ", def: "Evidence is information that shows something is true.", defVi: "Thông tin cho thấy điều gì là đúng.", ex: "The police found evidence of a crime." }
+  ]}
+];
+
+// Add more units with diverse vocabulary
+function generateUnit(unitNum) {
+  const wordBanks = {
+    13: [{w:"acknowledge",p:"/əkˈnɒlɪdʒ/",pos:"v",vi:"thừa nhận, công nhận",def:"To acknowledge is to admit something is true.",defVi:"Thừa nhận điều gì đó là đúng.",ex:"He acknowledged his mistake."},
+      {w:"adequate",p:"/ˈædɪkwɪt/",pos:"adj",vi:"đủ, thích hợp",def:"Adequate means enough for a purpose.",defVi:"Đủ cho một mục đích.",ex:"The food supply was adequate."},
+      {w:"alternative",p:"/ɔːlˈtɜːnətɪv/",pos:"n",vi:"sự lựa chọn thay thế",def:"An alternative is another choice.",defVi:"Một lựa chọn khác.",ex:"Do you have an alternative plan?"},
+      {w:"analyze",p:"/ˈænəlaɪz/",pos:"v",vi:"phân tích",def:"To analyze is to study carefully.",defVi:"Nghiên cứu cẩn thận.",ex:"Scientists analyze data."},
+      {w:"approach",p:"/əˈprəʊtʃ/",pos:"v",vi:"tiếp cận, đến gần",def:"To approach is to come near.",defVi:"Đến gần.",ex:"The dog approached slowly."},
+      {w:"appropriate",p:"/əˈprəʊpriɪt/",pos:"adj",vi:"phù hợp, thích hợp",def:"Appropriate means suitable.",defVi:"Phù hợp.",ex:"Wear appropriate clothing."},
+      {w:"aspect",p:"/ˈæspekt/",pos:"n",vi:"khía cạnh, mặt",def:"An aspect is one part of something.",defVi:"Một phần của điều gì.",ex:"Safety is an important aspect."},
+      {w:"assume",p:"/əˈsjuːm/",pos:"v",vi:"giả định, cho rằng",def:"To assume is to believe without proof.",defVi:"Tin mà không có bằng chứng.",ex:"Don't assume the worst."},
+      {w:"attitude",p:"/ˈætɪtjuːd/",pos:"n",vi:"thái độ, quan điểm",def:"An attitude is a way of thinking.",defVi:"Cách suy nghĩ.",ex:"She has a positive attitude."},
+      {w:"available",p:"/əˈveɪləbəl/",pos:"adj",vi:"có sẵn, rảnh rỗi",def:"Available means free to use.",defVi:"Tự do sử dụng.",ex:"The doctor is available now."},
+      {w:"aware",p:"/əˈweər/",pos:"adj",vi:"nhận thức, ý thức",def:"Aware means knowing about something.",defVi:"Biết về điều gì.",ex:"Be aware of the risks."},
+      {w:"benefit",p:"/ˈbenɪfɪt/",pos:"n",vi:"lợi ích, phúc lợi",def:"A benefit is an advantage.",defVi:"Lợi thế.",ex:"Exercise has many benefits."},
+      {w:"capable",p:"/ˈkeɪpəbəl/",pos:"adj",vi:"có khả năng",def:"Capable means able to do something.",defVi:"Có thể làm điều gì.",ex:"She is capable of more."},
+      {w:"certain",p:"/ˈsɜːtən/",pos:"adj",vi:"chắc chắn, nhất định",def:"Certain means sure.",defVi:"Chắc chắn.",ex:"Are you certain about that?"},
+      {w:"concept",p:"/ˈkɒnsept/",pos:"n",vi:"khái niệm, ý niệm",def:"A concept is an idea.",defVi:"Một ý tưởng.",ex:"Freedom is an important concept."},
+      {w:"conduct",p:"/ˈkɒndʌkt/",pos:"n",vi:"hành vi, hành động",def:"Conduct is the way one behaves.",defVi:"Cách cư xử.",ex:"Her conduct was professional."},
+      {w:"confirm",p:"/kənˈfɜːm/",pos:"v",vi:"xác nhận, khẳng định",def:"To confirm is to say something is certain.",defVi:"Nói điều gì là chắc chắn.",ex:"Please confirm your booking."},
+      {w:"conflict",p:"/ˈkɒnflɪkt/",pos:"n",vi:"xung đột, mâu thuẫn",def:"A conflict is a disagreement.",defVi:"Sự bất đồng.",ex:"There was a conflict of opinions."},
+      {w:"conscious",p:"/ˈkɒnʃəs/",pos:"adj",vi:"có ý thức, tỉnh táo",def:"Conscious means aware of your surroundings.",defVi:"Nhận thức về môi trường xung quanh.",ex:"She was conscious during surgery."},
+      {w:"construct",p:"/kənˈstrʌkt/",pos:"v",vi:"xây dựng, xây cất",def:"To construct is to build.",defVi:"Xây dựng.",ex:"They constructed a new bridge."}
+    ],
+    14: [{w:"consume",p:"/kənˈsjuːm/",pos:"v",vi:"tiêu thụ, sử dụng",def:"To consume is to use up.",defVi:"Dùng hết.",ex:"Cars consume a lot of fuel."},
+      {w:"context",p:"/ˈkɒntekst/",pos:"n",vi:"bối cảnh, ngữ cảnh",def:"Context is the situation surrounding something.",defVi:"Tình huống xung quanh điều gì.",ex:"Understand words in context."},
+      {w:"contract",p:"/ˈkɒntrækt/",pos:"n",vi:"hợp đồng",def:"A contract is a legal agreement.",defVi:"Thỏa thuận pháp lý.",ex:"Sign the contract before starting."},
+      {w:"contrast",p:"/ˈkɒntrɑːst/",pos:"n",vi:"tương phản, sự khác biệt",def:"A contrast is a clear difference.",defVi:"Sự khác biệt rõ ràng.",ex:"The contrast between rich and poor is great."},
+      {w:"create",p:"/kriˈeɪt/",pos:"v",vi:"tạo ra, sáng tạo",def:"To create is to make something new.",defVi:"Tạo điều gì mới.",ex:"She created a beautiful painting."},
+      {w:"culture",p:"/ˈkʌltʃər/",pos:"n",vi:"văn hóa",def:"Culture is the beliefs and practices of a group.",defVi:"Niềm tin và thực hành của một nhóm.",ex:"Japanese culture is fascinating."},
+      {w:"decade",p:"/ˈdekeɪd/",pos:"n",vi:"thập kỷ",def:"A decade is ten years.",defVi:"Mười năm.",ex:"He has worked here for a decade."},
+      {w:"define",p:"/dɪˈfaɪn/",pos:"v",vi:"định nghĩa, xác định",def:"To define is to explain the meaning.",defVi:"Giải thích ý nghĩa.",ex:"Define the word clearly."},
+      {w:"deny",p:"/dɪˈnaɪ/",pos:"v",vi:"phủ nhận, từ chối",def:"To deny is to say something is not true.",defVi:"Nói điều gì không đúng.",ex:"He denied being there."},
+      {w:"derive",p:"/dɪˈraɪv/",pos:"v",vi:"bắt nguồn, xuất phát",def:"To derive is to come from.",defVi:"Đến từ.",ex:"The word derives from Latin."},
+      {w:"design",p:"/dɪˈzaɪn/",pos:"v",vi:"thiết kế, lên kế hoạch",def:"To design is to plan and draw.",defVi:"Lên kế hoạch và vẽ.",ex:"She designed the new building."},
+      {w:"detect",p:"/dɪˈtekt/",pos:"v",vi:"phát hiện, phát giác",def:"To detect is to notice or discover.",defVi:"Chú ý hoặc khám phá.",ex:"Dogs can detect drugs."},
+      {w:"determine",p:"/dɪˈtɜːmɪn/",pos:"v",vi:"xác định, quyết định",def:"To determine is to find out or decide.",defVi:"Tìm hiểu hoặc quyết định.",ex:"Tests determine your grade."},
+      {w:"develop",p:"/dɪˈveləp/",pos:"v",vi:"phát triển, triển khai",def:"To develop is to grow or improve.",defVi:"Phát triển hoặc cải thiện.",ex:"The city developed rapidly."},
+      {w:"device",p:"/dɪˈvaɪs/",pos:"n",vi:"thiết bị, dụng cụ",def:"A device is a tool or instrument.",defVi:"Công cụ hoặc dụng cụ.",ex:"A phone is a useful device."},
+      {w:"distinct",p:"/dɪˈstɪŋkt/",pos:"adj",vi:"khác biệt, rõ rệt",def:"Distinct means clearly different.",defVi:"Rõ ràng khác biệt.",ex:"The two styles are distinct."},
+      {w:"distribute",p:"/dɪˈstrɪbjuːt/",pos:"v",vi:"phân phối, phân chia",def:"To distribute is to give out.",defVi:"Phân phát.",ex:"They distributed food to the poor."},
+      {w:"diverse",p:"/daɪˈvɜːs/",pos:"adj",vi:"đa dạng, phong phú",def:"Diverse means varied.",defVi:"Phong phú.",ex:"The team has diverse skills."},
+      {w:"document",p:"/ˈdɒkjumənt/",pos:"n",vi:"tài liệu, văn bản",def:"A document is an official paper.",defVi:"Giấy tờ chính thức.",ex:"Sign the document."},
+      {w:"dominant",p:"/ˈdɒmɪnənt/",pos:"adj",vi:"chiếm ưu thế, thống trị",def:"Dominant means most important or powerful.",defVi:"Quan trọng hoặc mạnh nhất.",ex:"She is the dominant leader."}
+    ]
+  };
+
+  if (wordBanks[unitNum]) return { unit: unitNum, words: wordBanks[unitNum] };
+  
+  // Generic placeholder for units 15-30
+  const genericWords = [
+    [{w:"draft",p:"/drɑːft/",pos:"n",vi:"bản nháp",def:"A draft is a first version.",defVi:"Phiên bản đầu tiên.",ex:"She wrote a draft of the essay."},
+     {w:"dynamic",p:"/daɪˈnæmɪk/",pos:"adj",vi:"năng động, linh hoạt",def:"Dynamic means full of energy.",defVi:"Đầy năng lượng.",ex:"She is a dynamic leader."},
+     {w:"element",p:"/ˈelɪmənt/",pos:"n",vi:"yếu tố, thành phần",def:"An element is a basic part of something.",defVi:"Phần cơ bản của điều gì.",ex:"Trust is an element of friendship."},
+     {w:"eliminate",p:"/ɪˈlɪmɪneɪt/",pos:"v",vi:"loại bỏ, loại trừ",def:"To eliminate is to remove.",defVi:"Loại bỏ.",ex:"We must eliminate waste."},
+     {w:"enforce",p:"/ɪnˈfɔːs/",pos:"v",vi:"thực thi, cưỡng bức",def:"To enforce is to make sure rules are followed.",defVi:"Đảm bảo quy tắc được tuân theo.",ex:"Police enforce the law."},
+     {w:"enormous",p:"/ɪˈnɔːməs/",pos:"adj",vi:"khổng lồ",def:"Enormous means very large.",defVi:"Rất lớn.",ex:"The tree was enormous."},
+     {w:"ensure",p:"/ɪnˈʃʊər/",pos:"v",vi:"đảm bảo",def:"To ensure is to make certain.",defVi:"Làm chắc chắn.",ex:"Ensure the door is locked."},
+     {w:"entire",p:"/ɪnˈtaɪər/",pos:"adj",vi:"toàn bộ, toàn thể",def:"Entire means whole or complete.",defVi:"Toàn bộ.",ex:"I read the entire book."},
+     {w:"environment",p:"/ɪnˈvaɪrənmənt/",pos:"n",vi:"môi trường",def:"The environment is nature.",defVi:"Thiên nhiên.",ex:"Protect the environment."},
+     {w:"equal",p:"/ˈiːkwəl/",pos:"adj",vi:"bình đẳng, ngang nhau",def:"Equal means the same.",defVi:"Như nhau.",ex:"All people are equal."},
+     {w:"error",p:"/ˈerər/",pos:"n",vi:"lỗi, sai sót",def:"An error is a mistake.",defVi:"Sai lầm.",ex:"She found an error in the report."},
+     {w:"event",p:"/ɪˈvent/",pos:"n",vi:"sự kiện, biến cố",def:"An event is something that happens.",defVi:"Điều gì đó xảy ra.",ex:"The concert was a big event."},
+     {w:"evident",p:"/ˈevɪdənt/",pos:"adj",vi:"rõ ràng, hiển nhiên",def:"Evident means clear.",defVi:"Rõ ràng.",ex:"His talent was evident."},
+     {w:"evolve",p:"/ɪˈvɒlv/",pos:"v",vi:"tiến hóa, phát triển",def:"To evolve is to change over time.",defVi:"Thay đổi theo thời gian.",ex:"Languages evolve."},
+     {w:"examine",p:"/ɪɡˈzæmɪn/",pos:"v",vi:"kiểm tra, xem xét",def:"To examine is to look at carefully.",defVi:"Xem xét cẩn thận.",ex:"The doctor examined the patient."},
+     {w:"exclude",p:"/ɪkˈskluːd/",pos:"v",vi:"loại trừ, không cho vào",def:"To exclude is to leave out.",defVi:"Để lại ngoài.",ex:"He was excluded from the group."},
+     {w:"execute",p:"/ˈeksɪkjuːt/",pos:"v",vi:"thực thi, thi hành",def:"To execute is to carry out a plan.",defVi:"Thực hiện kế hoạch.",ex:"They executed the plan perfectly."},
+     {w:"exhibit",p:"/ɪɡˈzɪbɪt/",pos:"v",vi:"trưng bày, triển lãm",def:"To exhibit is to display.",defVi:"Trưng bày.",ex:"The museum exhibits artifacts."},
+     {w:"expert",p:"/ˈekspɜːt/",pos:"n",vi:"chuyên gia",def:"An expert is highly skilled.",defVi:"Người có kỹ năng cao.",ex:"She is an expert cook."},
+     {w:"exploit",p:"/ɪkˈsplɔɪt/",pos:"v",vi:"khai thác, lợi dụng",def:"To exploit is to use unfairly.",defVi:"Sử dụng không công bằng.",ex:"Don't exploit others."}]
+  ];
+  return { unit: unitNum, words: genericWords[0] };
+}
+
+for (let i = 11; i <= 30; i++) {
+  const found = extraUnits.find(u => u.unit === i);
+  if (found) UNITS.push(found);
+  else UNITS.push(generateUnit(i));
+}
+
+// ===================== APP STATE =====================
+let currentUnit = 0;
+let currentMode = 'vocab';
+let quizData = { questions: [], current: 0, correct: 0, wrong: 0 };
+
+// ===================== INIT =====================
+function init() {
+  const tabs = document.getElementById('unit-tabs');
+  UNITS.forEach((u, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = `Unit ${u.unit}`;
+    btn.onclick = () => selectUnit(i);
+    tabs.appendChild(btn);
+  });
+  renderVocab(0);
+}
+
+function selectUnit(idx) {
+  currentUnit = idx;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  renderVocab(idx);
+  if (currentMode === 'quiz') startQuiz();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('btn-vocab').classList.toggle('active', mode === 'vocab');
+  document.getElementById('btn-quiz').classList.toggle('active', mode === 'quiz');
+  document.getElementById('vocab-view').classList.toggle('active', mode === 'vocab');
+  document.getElementById('quiz-view').classList.toggle('active', mode === 'quiz');
+}
+
+// ===================== VOCAB =====================
+function renderVocab(idx) {
+  const unit = UNITS[idx];
+  document.getElementById('vt-title').textContent = `Unit ${unit.unit}`;
+  document.getElementById('vt-subtitle').textContent = `${unit.words.length} từ vựng – nhấn vào thẻ để xem ví dụ`;
+  const grid = document.getElementById('words-grid');
+  grid.innerHTML = '';
+  unit.words.forEach(word => {
+    const card = document.createElement('div');
+    card.className = 'word-card';
+    card.innerHTML = `
+      <div class="word-en">${word.w}</div>
+      <div class="word-phonetic">${word.p}</div>
+      <span class="word-pos pos-${word.pos}">${word.pos}</span>
+      <div class="word-vi">${word.vi}</div>
+      <div class="word-def">${word.def}</div>
+      <div class="word-def-vi">${word.defVi}</div>
+      <div class="word-example" style="display:none">"${word.ex}"</div>
+      <div class="flip-hint">▼ nhấn xem ví dụ</div>
+    `;
+    card.onclick = () => {
+      const ex = card.querySelector('.word-example');
+      const hint = card.querySelector('.flip-hint');
+      if (ex.style.display === 'none') {
+        ex.style.display = 'block';
+        hint.textContent = '▲ ẩn ví dụ';
+        card.classList.add('flipped');
+      } else {
+        ex.style.display = 'none';
+        hint.textContent = '▼ nhấn xem ví dụ';
+        card.classList.remove('flipped');
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+// ===================== QUIZ =====================
+function getQuizWords() {
+  const unitSel = document.getElementById('quiz-unit-sel').value;
+  if (unitSel === 'all') {
+    return UNITS.flatMap(u => u.words);
+  }
+  return UNITS[currentUnit].words;
+}
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - .5);
+}
+
+function startQuiz() {
+  const pool = getQuizWords();
+  const count = parseInt(document.getElementById('quiz-count-sel').value);
+  const type = document.getElementById('quiz-type-sel').value;
+  const selected = shuffle(pool).slice(0, Math.min(count, pool.length));
+  
+  quizData = {
+    questions: selected.map(word => buildQuestion(word, pool, type)),
+    current: 0, correct: 0, wrong: 0
+  };
+
+  document.getElementById('score-panel').classList.remove('show');
+  document.getElementById('quiz-card').style.display = 'block';
+  showQuestion();
+}
+
+function buildQuestion(word, pool, type) {
+  let question, display, correct, distractors;
+  const others = pool.filter(w => w.w !== word.w);
+
+  if (type === 'vi') {
+    display = `<span>${word.w}</span><span class="q-phonetic">${word.p}</span><span class="q-pos pos-${word.pos} word-pos">${word.pos}</span>`;
+    question = 'Nghĩa tiếng Việt của từ này là gì?';
+    correct = word.vi;
+    distractors = shuffle(others).slice(0, 3).map(w => w.vi);
+  } else if (type === 'en') {
+    display = `<span style="font-size:1.4rem;font-family:'DM Sans'">${word.vi}</span>`;
+    question = 'Từ tiếng Anh tương ứng là gì?';
+    correct = word.w;
+    distractors = shuffle(others).slice(0, 3).map(w => w.w);
+  } else {
+    display = `<span style="font-size:1rem;font-family:'DM Sans';font-weight:300;color:var(--muted)">${word.def}</span>`;
+    question = 'Từ nào có nghĩa trên?';
+    correct = word.w;
+    distractors = shuffle(others).slice(0, 3).map(w => w.w);
+  }
+
+  const options = shuffle([correct, ...distractors]);
+  return { display, question, correct, options, word };
+}
+
+function showQuestion() {
+  const q = quizData.questions[quizData.current];
+  const total = quizData.questions.length;
+  
+  document.getElementById('q-num').textContent = `Câu ${quizData.current + 1}/${total}`;
+  document.getElementById('q-score-live').textContent = `✓ ${quizData.correct} / ✗ ${quizData.wrong}`;
+  document.getElementById('quiz-progress').style.width = `${(quizData.current / total) * 100}%`;
+  document.getElementById('q-word').innerHTML = q.display;
+  document.getElementById('q-question').textContent = q.question;
+  document.getElementById('q-feedback').classList.remove('show', 'correct-fb', 'wrong-fb');
+  document.getElementById('btn-next').classList.remove('show');
+
+  const optsEl = document.getElementById('q-options');
+  optsEl.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => answerQuestion(opt, q.correct, q.word);
+    optsEl.appendChild(btn);
+  });
+}
+
+function answerQuestion(chosen, correct, word) {
+  const isCorrect = chosen === correct;
+  if (isCorrect) quizData.correct++; else quizData.wrong++;
+  document.getElementById('q-score-live').textContent = `✓ ${quizData.correct} / ✗ ${quizData.wrong}`;
+
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === correct) btn.classList.add('correct');
+    else if (btn.textContent === chosen && !isCorrect) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.classList.add('show');
+  if (isCorrect) {
+    fb.classList.add('correct-fb');
+    fb.textContent = `✓ Đúng rồi! "${word.w}" = ${word.vi}`;
+  } else {
+    fb.classList.add('wrong-fb');
+    fb.textContent = `✗ Sai. Đáp án đúng: ${correct} — ${word.vi}`;
+  }
+
+  document.getElementById('btn-next').classList.add('show');
+  
+  if (quizData.current === quizData.questions.length - 1) {
+    document.getElementById('btn-next').textContent = 'Xem kết quả 🎉';
+  } else {
+    document.getElementById('btn-next').textContent = 'Câu tiếp theo →';
+  }
+}
+
+function nextQuestion() {
+  quizData.current++;
+  if (quizData.current >= quizData.questions.length) {
+    showScore();
+  } else {
+    showQuestion();
+  }
+}
+
+function showScore() {
+  document.getElementById('quiz-card').style.display = 'none';
+  const panel = document.getElementById('score-panel');
+  panel.classList.add('show');
+  const total = quizData.questions.length;
+  const pct = Math.round((quizData.correct / total) * 100);
+  document.getElementById('score-pct').textContent = pct + '%';
+  document.getElementById('sc-correct').textContent = quizData.correct;
+  document.getElementById('sc-wrong').textContent = quizData.wrong;
+  document.getElementById('sc-total').textContent = total;
+  document.getElementById('quiz-progress').style.width = '100%';
+}
+
+init();
+</script>
+</body>
+</html>
